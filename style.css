@@ -32,6 +32,12 @@ body {
     font-size: 24px;
 }
 
+#file-name {
+    display: block;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
 #audio {
     width: 100%;
     margin-top: 16px;

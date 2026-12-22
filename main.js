@@ -3,6 +3,7 @@ const audio = document.getElementById("audio");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 const dropZone = document.getElementById("drop-zone");
+const fileName = document.getElementById("file-name");
 
 function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -27,6 +28,7 @@ dbRequest.onsuccess = () => {
     savedFile.onsuccess = () => {
         if (savedFile.result) {
             audio.src = URL.createObjectURL(savedFile.result);
+            fileName.textContent = savedFile.result.name;
         }
     };
     savedFile.onerror = () => console.error("Could not restore the last audio file:", savedFile.error);
@@ -45,6 +47,7 @@ function useAudioFile(audioFile) {
     if (!audioFile) return;
 
     audio.src = URL.createObjectURL(audioFile);
+    fileName.textContent = audioFile.name;
     const save = db.transaction("files", "readwrite");
     save.objectStore("files").put(audioFile, "last-file");
     save.onerror = () => console.error("Could not save the audio file:", save.error);
@@ -62,16 +65,28 @@ function draw() {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
     const size = Math.min(canvas.width, canvas.height);
-    const radius = size * 0.32;
+    const elapsed = Math.floor(audio.currentTime / 10);
+    const ringCount = Math.min(30, 6 + elapsed);
+    const chaos = 1 + Math.min(elapsed * 0.08, 1.5);
 
-    for (let i = 0; i < data.length; i++) {
-        const angle = (i / data.length) * Math.PI * 2;
-        const length = (data[i] / 255) * size * 0.15;
-        ctx.strokeStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
-        ctx.lineWidth = 3;
+    for (let ring = 0; ring < ringCount; ring++) {
+        const baseRadius = size * (0.22 + (ring / ringCount) * 0.23);
         ctx.beginPath();
-        ctx.moveTo(centerX + Math.cos(angle) * radius, centerY + Math.sin(angle) * radius);
-        ctx.lineTo(centerX + Math.cos(angle) * (radius + length), centerY + Math.sin(angle) * (radius + length));
+
+        for (let i = 0; i < data.length; i++) {
+            const angle = (i / data.length) * Math.PI * 2;
+            const value = data[(i + ring * 12) % data.length] / 255;
+            const radius = baseRadius + value * size * 0.035 * chaos;
+            const x = centerX + Math.cos(angle) * radius;
+            const y = centerY + Math.sin(angle) * radius;
+
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+
+        ctx.closePath();
+        ctx.strokeStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        ctx.lineWidth = 2;
         ctx.stroke();
     }
 
@@ -87,7 +102,7 @@ audio.onplay = () => {
         source.connect(analyzer);
         analyzer.connect(audioCtx.destination);
 
-        analyzer.fftSize = 256;
+        analyzer.fftSize = 2048;
 
         data = new Uint8Array(analyzer.frequencyBinCount);
 
