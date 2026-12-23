@@ -73,20 +73,20 @@ function draw() {
     const centerY = canvas.height / 2;
     const size = Math.min(canvas.width, canvas.height);
     const elapsed = Math.floor(audio.currentTime / 10);
-    const ringCount = Math.min(30, 6 + elapsed);
-    const chaos = 1 + Math.min(elapsed * 0.08, 1.5);
+    const ringCount = colorMode.value === "ghosty" ? 6 + elapsed : Math.min(30, 6 + elapsed);
+    const chaos = colorMode.value === "ghosty" ? 1 + elapsed * 0.08 : 1 + Math.min(elapsed * 0.08, 1.5);
 
     for (let ring = 0; ring < ringCount; ring++) {
         ctx.beginPath();
 
         if (colorMode.value === "ghosty") {
-            const offset = (ring - (ringCount - 1) / 2) * size * 0.012;
+            const lineY = ((ring + 0.5) / ringCount) * canvas.height;
 
             for (const direction of [-1, 1]) {
                 for (let i = 0; i < data.length / 2; i++) {
                     const x = centerX + direction * (i / (data.length / 2)) * centerX;
                     const value = data[(i + ring * 12) % data.length] / 255;
-                    const y = centerY + offset + value * size * 0.08 * sensitivity.value * chaos;
+                    const y = lineY + (value - 0.5) * canvas.height * sensitivity.value * chaos;
 
                     if (i === 0) ctx.moveTo(x, y);
                     else ctx.lineTo(x, y);
