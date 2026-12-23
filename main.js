@@ -4,6 +4,8 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 const dropZone = document.getElementById("drop-zone");
 const fileName = document.getElementById("file-name");
+const sensitivity = document.getElementById("sensitivity");
+const glow = document.getElementById("glow");
 
 function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -76,7 +78,7 @@ function draw() {
         for (let i = 0; i < data.length; i++) {
             const angle = (i / data.length) * Math.PI * 2;
             const value = data[(i + ring * 12) % data.length] / 255;
-            const radius = baseRadius + value * size * 0.035 * chaos;
+            const radius = baseRadius + value * size * 0.035 * chaos * sensitivity.value;
             const x = centerX + Math.cos(angle) * radius;
             const y = centerY + Math.sin(angle) * radius;
 
@@ -88,7 +90,7 @@ function draw() {
         ctx.strokeStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
         ctx.lineWidth = 2;
         ctx.shadowColor = ctx.strokeStyle;
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = glow.checked ? 14 : 0;
         ctx.stroke();
     }
 
