@@ -1,6 +1,6 @@
-heya,
-
 # This is Crazy Zisualizer
+
+heya,
 
 i know weird but some may argue cool name anyways drums pls or paino idk dun dun dun dunnnnnnnnnn annnnnd welcome to my Crazy Zisualizer
 

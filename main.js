@@ -87,9 +87,12 @@ function draw() {
         ctx.closePath();
         ctx.strokeStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
         ctx.lineWidth = 2;
+        ctx.shadowColor = ctx.strokeStyle;
+        ctx.shadowBlur = 14;
         ctx.stroke();
     }
 
+    ctx.shadowBlur = 0;
     animationFrameId = requestAnimationFrame(draw);
 }
 
