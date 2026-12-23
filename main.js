@@ -6,6 +6,11 @@ const dropZone = document.getElementById("drop-zone");
 const fileName = document.getElementById("file-name");
 const sensitivity = document.getElementById("sensitivity");
 const glow = document.getElementById("glow");
+const colorMode = document.getElementById("color-mode");
+
+colorMode.onchange = () => {
+    document.body.classList.toggle("ghosty", colorMode.value === "ghosty");
+};
 
 function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -72,22 +77,41 @@ function draw() {
     const chaos = 1 + Math.min(elapsed * 0.08, 1.5);
 
     for (let ring = 0; ring < ringCount; ring++) {
-        const baseRadius = size * (0.22 + (ring / ringCount) * 0.23);
         ctx.beginPath();
 
-        for (let i = 0; i < data.length; i++) {
-            const angle = (i / data.length) * Math.PI * 2;
-            const value = data[(i + ring * 12) % data.length] / 255;
-            const radius = baseRadius + value * size * 0.035 * chaos * sensitivity.value;
-            const x = centerX + Math.cos(angle) * radius;
-            const y = centerY + Math.sin(angle) * radius;
+        if (colorMode.value === "ghosty") {
+            const offset = (ring - (ringCount - 1) / 2) * size * 0.012;
 
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+            for (const direction of [-1, 1]) {
+                for (let i = 0; i < data.length / 2; i++) {
+                    const x = centerX + direction * (i / (data.length / 2)) * centerX;
+                    const value = data[(i + ring * 12) % data.length] / 255;
+                    const y = centerY + offset + value * size * 0.08 * sensitivity.value * chaos;
+
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+            }
+
+            ctx.strokeStyle = "rgba(245, 242, 230, 0.75)";
+        } else {
+            const baseRadius = size * (0.22 + (ring / ringCount) * 0.23);
+
+            for (let i = 0; i < data.length; i++) {
+                const angle = (i / data.length) * Math.PI * 2;
+                const value = data[(i + ring * 12) % data.length] / 255;
+                const radius = baseRadius + value * size * 0.035 * chaos * sensitivity.value;
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+
+            ctx.closePath();
+            ctx.strokeStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
         }
 
-        ctx.closePath();
-        ctx.strokeStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
         ctx.lineWidth = 2;
         ctx.shadowColor = ctx.strokeStyle;
         ctx.shadowBlur = glow.checked ? 14 : 0;

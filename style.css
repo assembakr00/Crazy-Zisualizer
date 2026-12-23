@@ -9,6 +9,22 @@ body {
     font-family: Arial, sans-serif;
 }
 
+body.ghosty {
+    background: black;
+}
+
+#color-mode {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    padding: 8px;
+    color: white;
+    background: #111827;
+    border: 1px solid #888;
+    border-radius: 6px;
+}
+
 #canvas {
     position: fixed;
     inset: 0;
